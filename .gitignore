@@ -1,0 +1,10 @@
+.build/
+build/
+.swiftpm/
+DerivedData/
+*.xcodeproj
+*.xcworkspace
+.DS_Store
+docs/HANDOFF_CONTEXT.md
+docs/*.local.md
+AGENTS.md
