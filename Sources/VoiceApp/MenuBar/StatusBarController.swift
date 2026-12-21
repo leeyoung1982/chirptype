@@ -159,24 +159,18 @@ final class StatusBarController: NSObject, NSMenuDelegate {
 
     private func updateIcon() {
         guard let button = statusItem.button else { return }
-        let symbolName: String
+        let iconState: MenuBarIconState
         switch coordinator.state {
         case .recording:
-            symbolName = "record.circle.fill"
+            iconState = .recording
         case .transcribing, .transforming, .delivering:
-            symbolName = "ellipsis.circle"
+            iconState = .processing
         case .idle, .completed, .failed:
-            symbolName = "waveform"
+            iconState = .idle
         }
 
-        let image = NSImage(systemSymbolName: symbolName, accessibilityDescription: "Butea Voice")
-        image?.isTemplate = !coordinator.state.isRecording
-        button.image = image
-        if coordinator.state.isRecording {
-            button.contentTintColor = .systemRed
-        } else {
-            button.contentTintColor = nil
-        }
+        button.contentTintColor = nil
+        button.image = MenuBarIconRenderer.image(for: iconState)
     }
 
     @objc private func selectModeAction(_ sender: NSMenuItem) {

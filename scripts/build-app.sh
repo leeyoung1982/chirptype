@@ -14,6 +14,7 @@ BUNDLE_ID="studio.butea.voice"
 APP_DIR="${ROOT_DIR}/build/${APP_NAME}.app"
 CONTENTS_DIR="${APP_DIR}/Contents"
 MACOS_DIR="${CONTENTS_DIR}/MacOS"
+RESOURCES_DIR="${CONTENTS_DIR}/Resources"
 
 TOOLCHAIN_SWIFT="/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swift"
 if [[ -x "$TOOLCHAIN_SWIFT" ]]; then
@@ -28,9 +29,13 @@ if [[ "${SWIFT_SANDBOX_COMPAT:-0}" == "1" ]]; then
 fi
 
 echo "Building ${EXECUTABLE_NAME} (${CONFIG})..."
-"$SWIFT_BIN" build "${SWIFT_FLAGS[@]}" --package-path "$ROOT_DIR" -c "$CONFIG" --product "$EXECUTABLE_NAME"
-
-BIN_PATH="$("$SWIFT_BIN" build "${SWIFT_FLAGS[@]}" --package-path "$ROOT_DIR" -c "$CONFIG" --product "$EXECUTABLE_NAME" --show-bin-path)"
+if [[ ${#SWIFT_FLAGS[@]} -gt 0 ]]; then
+    "$SWIFT_BIN" build "${SWIFT_FLAGS[@]}" --package-path "$ROOT_DIR" -c "$CONFIG" --product "$EXECUTABLE_NAME"
+    BIN_PATH="$("$SWIFT_BIN" build "${SWIFT_FLAGS[@]}" --package-path "$ROOT_DIR" -c "$CONFIG" --product "$EXECUTABLE_NAME" --show-bin-path)"
+else
+    "$SWIFT_BIN" build --package-path "$ROOT_DIR" -c "$CONFIG" --product "$EXECUTABLE_NAME"
+    BIN_PATH="$("$SWIFT_BIN" build --package-path "$ROOT_DIR" -c "$CONFIG" --product "$EXECUTABLE_NAME" --show-bin-path)"
+fi
 BUILT_EXECUTABLE="${BIN_PATH}/${EXECUTABLE_NAME}"
 
 if [[ ! -f "$BUILT_EXECUTABLE" ]]; then
@@ -40,10 +45,18 @@ fi
 
 echo "Assembling ${APP_DIR}..."
 rm -rf "$APP_DIR"
-mkdir -p "$MACOS_DIR"
+mkdir -p "$MACOS_DIR" "$RESOURCES_DIR"
 cp "$BUILT_EXECUTABLE" "${MACOS_DIR}/${EXECUTABLE_NAME}"
 chmod +x "${MACOS_DIR}/${EXECUTABLE_NAME}"
 cp "${ROOT_DIR}/Resources/Info.plist" "${CONTENTS_DIR}/Info.plist"
+if [[ -f "${ROOT_DIR}/Resources/AppIcon.icns" ]]; then
+    cp "${ROOT_DIR}/Resources/AppIcon.icns" "${RESOURCES_DIR}/AppIcon.icns"
+fi
+for icon_png in "${ROOT_DIR}/Resources/Icons"/menubarTemplate*.png; do
+    if [[ -f "$icon_png" ]]; then
+        cp "$icon_png" "${RESOURCES_DIR}/"
+    fi
+done
 
 SIGN_IDENTITY="${SIGN_IDENTITY:-}"
 if [[ -z "$SIGN_IDENTITY" ]]; then
@@ -63,4 +76,5 @@ fi
 
 echo "Verifying app signature..."
 codesign --verify --deep --strict "$APP_DIR"
+touch "$APP_DIR"
 echo "Done: ${APP_DIR}"

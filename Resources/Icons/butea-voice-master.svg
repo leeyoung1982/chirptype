@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="256" height="256" role="img" aria-label="Butea Voice Master Icon">
+  <title>Butea Voice Master Icon</title>
+  <defs>
+    <linearGradient id="bv-bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#252A2D"/>
+      <stop offset="100%" stop-color="#16181A"/>
+    </linearGradient>
+  </defs>
+  <rect x="0.75" y="0.75" width="62.5" height="62.5" rx="14" fill="url(#bv-bg)" stroke="#33393E" stroke-width="1.5"/>
+  <g stroke-linecap="round" stroke-linejoin="round">
+    <rect x="19" y="12" width="26" height="40" rx="13" fill="none" stroke="#F3F0EA" stroke-width="3.4"/>
+    <path d="M 28.5 20 H 35.5 M 25 25 H 39 M 26.5 30 H 37.5 M 28.5 35 H 35.5" fill="none" stroke="#F3F0EA" stroke-width="2.8"/>
+  </g>
+  <circle cx="32" cy="43.2" r="3.6" fill="#FF5A05"/>
+</svg>
