@@ -137,7 +137,7 @@ final class StatusBarController: NSObject, NSMenuDelegate {
         menu.addItem(settingsItem)
 
         let quitItem = NSMenuItem(
-            title: "退出 Butea Voice",
+            title: "退出 ChirpType",
             action: #selector(quitAction),
             keyEquivalent: "q"
         )

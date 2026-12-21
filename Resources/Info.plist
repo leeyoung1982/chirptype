@@ -3,13 +3,13 @@
 <plist version="1.0">
 <dict>
     <key>CFBundleName</key>
-    <string>Butea Voice</string>
+    <string>ChirpType</string>
     <key>CFBundleDisplayName</key>
-    <string>Butea Voice</string>
+    <string>ChirpType</string>
     <key>CFBundleIdentifier</key>
-    <string>studio.butea.voice</string>
+    <string>studio.butea.chirptype</string>
     <key>CFBundleExecutable</key>
-    <string>ButeaVoice</string>
+    <string>ChirpType</string>
     <key>CFBundleIconFile</key>
     <string>AppIcon</string>
     <key>CFBundleShortVersionString</key>
@@ -23,7 +23,7 @@
     <key>LSUIElement</key>
     <true/>
     <key>NSMicrophoneUsageDescription</key>
-    <string>Butea Voice 仅在你触发语音输入时访问麦克风，用于将语音转写为文字。</string>
+    <string>ChirpType 仅在你触发语音输入时访问麦克风，用于将语音转写为文字。</string>
     <key>NSHighResolutionCapable</key>
     <true/>
     <key>NSAppTransportSecurity</key>

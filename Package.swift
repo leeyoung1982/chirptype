@@ -2,13 +2,13 @@
 import PackageDescription
 
 let package = Package(
-    name: "ButeaVoice",
+    name: "ChirpType",
     platforms: [
         .macOS(.v14)
     ],
     products: [
         .library(name: "VoiceCore", targets: ["VoiceCore"]),
-        .executable(name: "ButeaVoice", targets: ["ButeaVoice"])
+        .executable(name: "ChirpType", targets: ["ChirpType"])
     ],
     targets: [
         .target(
@@ -16,7 +16,7 @@ let package = Package(
             path: "Sources/VoiceCore"
         ),
         .executableTarget(
-            name: "ButeaVoice",
+            name: "ChirpType",
             dependencies: ["VoiceCore"],
             path: "Sources/VoiceApp"
         ),

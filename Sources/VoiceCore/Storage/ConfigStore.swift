@@ -26,7 +26,7 @@ public final class ConfigStore: Sendable {
 
     public static func defaultDirectoryURL() -> URL {
         let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first!
-        return base.appendingPathComponent("ButeaVoice", isDirectory: true)
+        return base.appendingPathComponent("ChirpType", isDirectory: true)
     }
 
     public func load() -> AppBundleConfig {

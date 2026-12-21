@@ -8,9 +8,9 @@ if [[ "$CONFIG" != "debug" && "$CONFIG" != "release" ]]; then
 fi
 
 ROOT_DIR="$(cd "$(dirname "$0")/.." && pwd)"
-APP_NAME="Butea Voice"
-EXECUTABLE_NAME="ButeaVoice"
-BUNDLE_ID="studio.butea.voice"
+APP_NAME="ChirpType"
+EXECUTABLE_NAME="ChirpType"
+BUNDLE_ID="studio.butea.chirptype"
 APP_DIR="${ROOT_DIR}/build/${APP_NAME}.app"
 CONTENTS_DIR="${APP_DIR}/Contents"
 MACOS_DIR="${CONTENTS_DIR}/MacOS"
@@ -58,20 +58,26 @@ for icon_png in "${ROOT_DIR}/Resources/Icons"/menubarTemplate*.png; do
     fi
 done
 
+if [[ -f "${ROOT_DIR}/Resources/Brand/oops-avatar.png" ]]; then
+    cp "${ROOT_DIR}/Resources/Brand/oops-avatar.png" "${RESOURCES_DIR}/oops-avatar.png"
+fi
+
 SIGN_IDENTITY="${SIGN_IDENTITY:-}"
 if [[ -z "$SIGN_IDENTITY" ]]; then
-    if security find-identity -p codesigning 2>/dev/null | grep -q "Butea Voice Local Dev"; then
+    if security find-identity -p codesigning 2>/dev/null | grep -q "ChirpType Local Dev"; then
+        SIGN_IDENTITY="ChirpType Local Dev"
+    elif security find-identity -p codesigning 2>/dev/null | grep -q "Butea Voice Local Dev"; then
         SIGN_IDENTITY="Butea Voice Local Dev"
     fi
 fi
 
-if [[ -n "$SIGN_IDENTITY" ]]; then
+if [[ "$SIGN_IDENTITY" == "-" || -z "$SIGN_IDENTITY" ]]; then
+    echo "Using ad-hoc signature."
+    echo "Tip: Create a self-signed 'ChirpType Local Dev' Code Signing cert in Keychain Access to keep Accessibility permission across rebuilds."
+    codesign --force --deep --sign - --identifier "$BUNDLE_ID" "$APP_DIR"
+else
     echo "Signing with identity: ${SIGN_IDENTITY}"
     codesign --force --deep --sign "$SIGN_IDENTITY" --identifier "$BUNDLE_ID" "$APP_DIR"
-else
-    echo "No 'Butea Voice Local Dev' identity found; using ad-hoc signature."
-    echo "Tip: Create a self-signed 'Butea Voice Local Dev' Code Signing cert in Keychain Access to keep Accessibility permission across rebuilds."
-    codesign --force --deep --sign - --identifier "$BUNDLE_ID" "$APP_DIR"
 fi
 
 echo "Verifying app signature..."

@@ -22,24 +22,29 @@ struct SettingsRootView: View {
     @Binding var selectedTab: SettingsTab
 
     var body: some View {
-        TabView(selection: $selectedTab) {
-            GeneralSettingsView(coordinator: coordinator, permissionManager: permissionManager)
-                .tabItem { Label("通用", systemImage: "gearshape") }
-                .tag(SettingsTab.general)
+        VStack(spacing: 0) {
+            TabView(selection: $selectedTab) {
+                GeneralSettingsView(coordinator: coordinator, permissionManager: permissionManager)
+                    .tabItem { Label("通用", systemImage: "gearshape") }
+                    .tag(SettingsTab.general)
 
-            ProvidersSettingsView(coordinator: coordinator)
-                .tabItem { Label("模型端点", systemImage: "network") }
-                .tag(SettingsTab.providers)
+                ProvidersSettingsView(coordinator: coordinator)
+                    .tabItem { Label("模型端点", systemImage: "network") }
+                    .tag(SettingsTab.providers)
 
-            ModesSettingsView(coordinator: coordinator)
-                .tabItem { Label("模式与词表", systemImage: "slider.horizontal.3") }
-                .tag(SettingsTab.modes)
+                ModesSettingsView(coordinator: coordinator)
+                    .tabItem { Label("模式与词表", systemImage: "slider.horizontal.3") }
+                    .tag(SettingsTab.modes)
 
-            HistoryView(coordinator: coordinator)
-                .tabItem { Label("历史", systemImage: "clock") }
-                .tag(SettingsTab.history)
+                HistoryView(coordinator: coordinator)
+                    .tabItem { Label("历史", systemImage: "clock") }
+                    .tag(SettingsTab.history)
+            }
+
+            Divider()
+            BrandFooterView()
         }
-        .frame(minWidth: 740, minHeight: 540)
+        .frame(minWidth: 740, minHeight: 580)
     }
 }
 
@@ -63,7 +68,7 @@ final class SettingsWindowController: NSObject, NSWindowDelegate {
         ) { [weak self] in
             self?.showSettings(tab: .general)
         }
-        present(title: "欢迎使用 Butea Voice", view: view, size: NSSize(width: 700, height: 520))
+        present(title: "欢迎使用 ChirpType", view: view, size: NSSize(width: 700, height: 560))
     }
 
     func showSettings(tab: SettingsTab = .general) {
@@ -77,7 +82,7 @@ final class SettingsWindowController: NSObject, NSWindowDelegate {
                 set: { nav.selectedTab = $0 }
             )
         )
-        present(title: "Butea Voice 设置", view: view, size: NSSize(width: 760, height: 560))
+        present(title: "ChirpType 设置", view: view, size: NSSize(width: 760, height: 600))
     }
 
     func windowWillClose(_ notification: Notification) {

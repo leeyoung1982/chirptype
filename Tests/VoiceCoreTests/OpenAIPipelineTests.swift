@@ -61,7 +61,7 @@ final class OpenAIPipelineTests: XCTestCase {
             let bodyString = String(data: Self.readBody(from: request), encoding: .utf8) ?? ""
             XCTAssertTrue(bodyString.contains("name=\"model\"\r\n\r\nwhisper-test"))
             XCTAssertTrue(bodyString.contains("name=\"language\"\r\n\r\nzh"))
-            XCTAssertTrue(bodyString.contains("name=\"prompt\"\r\n\r\nButea Voice, Swift"))
+            XCTAssertTrue(bodyString.contains("name=\"prompt\"\r\n\r\nChirpType, Swift"))
             XCTAssertTrue(bodyString.contains("filename=\"audio.wav\""))
 
             let response = HTTPURLResponse(url: request.url!, statusCode: 200, httpVersion: nil, headerFields: nil)!
@@ -74,7 +74,7 @@ final class OpenAIPipelineTests: XCTestCase {
             ASRRequest(
                 audioWAV: Data("RIFF".utf8),
                 language: "zh",
-                prompt: "Butea Voice, Swift",
+                prompt: "ChirpType, Swift",
                 config: EndpointConfig(baseURL: "https://example.invalid", model: "whisper-test", keychainAccount: "asr.test"),
                 apiKey: "   "
             )
@@ -91,7 +91,7 @@ final class OpenAIPipelineTests: XCTestCase {
             let json = try JSONSerialization.jsonObject(with: bodyData) as? [String: Any]
             let messages = json?["messages"] as? [[String: String]] ?? []
             XCTAssertEqual(messages.count, 2)
-            XCTAssertTrue(messages[0]["content"]?.contains("Butea Voice") == true)
+            XCTAssertTrue(messages[0]["content"]?.contains("ChirpType") == true)
             XCTAssertTrue(messages[0]["content"]?.contains("English") == true)
             XCTAssertEqual(messages[1]["content"], "raw text")
 
@@ -110,7 +110,7 @@ final class OpenAIPipelineTests: XCTestCase {
             TransformRequest(
                 rawTranscript: "raw text",
                 mode: mode,
-                glossaryText: "Butea Voice\nSwiftUI",
+                glossaryText: "ChirpType\nSwiftUI",
                 config: EndpointConfig(baseURL: "https://example.invalid/v1", model: "llm-test", keychainAccount: "llm.test"),
                 apiKey: "sk-test-token"
             )

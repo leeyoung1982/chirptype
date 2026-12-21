@@ -15,16 +15,17 @@ struct OnboardingView: View {
     @State private var isChecking = false
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 20) {
-            VStack(alignment: .leading, spacing: 6) {
-                HStack(spacing: 8) {
-                    Image(nsImage: NSApp.applicationIconImage)
-                        .resizable()
-                        .interpolation(.high)
-                        .frame(width: 38, height: 38)
-                    Text("欢迎使用 Butea Voice")
-                        .font(.title2.bold())
-                }
+        VStack(spacing: 0) {
+            VStack(alignment: .leading, spacing: 20) {
+                VStack(alignment: .leading, spacing: 6) {
+                    HStack(spacing: 8) {
+                        Image(nsImage: NSApp.applicationIconImage)
+                            .resizable()
+                            .interpolation(.high)
+                            .frame(width: 38, height: 38)
+                        Text("欢迎使用 ChirpType")
+                            .font(.title2.bold())
+                    }
                 Text("极轻原生 macOS 语音输入层：先完成两项权限授权，再接入任意 OpenAI 兼容 ASR 端点即可开始。")
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
@@ -99,9 +100,13 @@ struct OnboardingView: View {
                 }
                 .buttonStyle(.borderedProminent)
             }
+            }
+            .padding(24)
+
+            Divider()
+            BrandFooterView()
         }
-        .padding(24)
-        .frame(minWidth: 680, minHeight: 500)
+        .frame(minWidth: 680, minHeight: 540)
         .onAppear {
             permissionManager.refresh()
             asrBaseURL = coordinator.settings.asrConfig.baseURL

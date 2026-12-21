@@ -130,7 +130,7 @@ final class VoiceSessionCoordinatorTests: XCTestCase {
         coordinator.settings.asrConfig.model = "whisper-1"
         coordinator.settings.defaultLLMConfig.baseURL = "https://example.invalid/v1"
         coordinator.settings.defaultLLMConfig.model = "gpt-test"
-        coordinator.settings.glossaryText = "Butea Voice"
+        coordinator.settings.glossaryText = "ChirpType"
         coordinator.saveConfig()
 
         return (coordinator, audio, asr, llm, injector, secrets, tempDir)
@@ -148,7 +148,7 @@ final class VoiceSessionCoordinatorTests: XCTestCase {
         XCTAssertEqual(audio.startCount, 1)
 
         await coordinator.handle(.end)
-        XCTAssertEqual(asr.lastRequest?.prompt, "Butea Voice")
+        XCTAssertEqual(asr.lastRequest?.prompt, "ChirpType")
         XCTAssertEqual(llm.lastRequest?.config.model, "gpt-test")
         XCTAssertEqual(injector.deliveredTexts, ["Transformed output"])
         XCTAssertEqual(coordinator.history.count, 1)

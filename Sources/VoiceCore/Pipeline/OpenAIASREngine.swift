@@ -13,7 +13,7 @@ public final class OpenAIASREngine: ASREngine {
         }
 
         let endpointURL = try EndpointURLResolver.asrURL(from: request.config.baseURL)
-        let boundary = "ButeaVoice-\(UUID().uuidString)"
+        let boundary = "ChirpType-\(UUID().uuidString)"
         let body = buildMultipartBody(request: request, boundary: boundary)
 
         var urlRequest = URLRequest(url: endpointURL)

@@ -287,7 +287,7 @@ struct ModesSettingsView: View {
     private func exportConfig() {
         let panel = NSSavePanel()
         panel.allowedContentTypes = [.json]
-        panel.nameFieldStringValue = "butea-voice-config.json"
+        panel.nameFieldStringValue = "chirptype-config.json"
         guard panel.runModal() == .OK, let url = panel.url else { return }
         do {
             let data = try coordinator.exportSanitizedConfig()

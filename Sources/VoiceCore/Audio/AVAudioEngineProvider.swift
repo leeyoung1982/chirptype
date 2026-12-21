@@ -37,7 +37,7 @@ public final class AVAudioEngineProvider: AudioInputProvider, @unchecked Sendabl
     public let rmsLevelStream: AsyncStream<Float>
     private let rmsContinuation: AsyncStream<Float>.Continuation
     private let stateLock = OSAllocatedUnfairLock(initialState: CaptureBufferState())
-    private let captureQueue = DispatchQueue(label: "studio.butea.voice.audio-capture")
+    private let captureQueue = DispatchQueue(label: "studio.butea.chirptype.audio-capture")
     private var session: AVCaptureSession?
     private var delegate: SampleBufferDelegate?
 

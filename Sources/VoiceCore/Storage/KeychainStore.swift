@@ -25,7 +25,7 @@ public enum SecretStoreError: LocalizedError, Sendable {
 public final class KeychainStore: SecretStore {
     public let service: String
 
-    public init(service: String = "studio.butea.voice") {
+    public init(service: String = "studio.butea.chirptype") {
         self.service = service
     }
 

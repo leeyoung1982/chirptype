@@ -9,7 +9,7 @@ final class ConfigAndHistoryStoreTests: XCTestCase {
         } else {
             base = FileManager.default.temporaryDirectory
         }
-        let url = base.appendingPathComponent("butea-voice-tests-\(UUID().uuidString)", isDirectory: true)
+        let url = base.appendingPathComponent("chirptype-tests-\(UUID().uuidString)", isDirectory: true)
         try FileManager.default.createDirectory(at: url, withIntermediateDirectories: true)
         return url
     }
@@ -28,12 +28,12 @@ final class ConfigAndHistoryStoreTests: XCTestCase {
         var updated = initial
         updated.settings.asrConfig.baseURL = "https://example.invalid/v1"
         updated.settings.asrConfig.model = "whisper-1"
-        updated.settings.glossaryText = "Butea Voice"
+        updated.settings.glossaryText = "ChirpType"
         try store.save(updated)
 
         let reloaded = store.load()
         XCTAssertEqual(reloaded.settings.asrConfig.baseURL, "https://example.invalid/v1")
-        XCTAssertEqual(reloaded.settings.glossaryText, "Butea Voice")
+        XCTAssertEqual(reloaded.settings.glossaryText, "ChirpType")
 
         let exported = try store.exportSanitizedJSON(from: reloaded)
         let exportedString = String(data: exported, encoding: .utf8) ?? ""

@@ -33,7 +33,7 @@ enum MenuBarIconRenderer {
             return true
         }
         image.isTemplate = (state != .recording)
-        image.accessibilityDescription = "Butea Voice"
+        image.accessibilityDescription = "ChirpType"
         return image
     }
 
