@@ -17,9 +17,17 @@ public enum WAVEncoder {
         let frameCount = channels.map(\.count).min() ?? 0
         guard frameCount > 0 else { return [] }
 
-        let silenceThreshold: Float = 1e-4
-        let activeChannels = channels.filter { channel in
-            channel.prefix(frameCount).contains { abs($0) > silenceThreshold }
+        let peaks = channels.map { channel in
+            channel.prefix(frameCount).reduce(Float(0)) { max($0, abs($1)) }
+        }
+        let maxPeak = peaks.max() ?? 0
+        let threshold = max(maxPeak * 0.12, 0.001)
+        var activeChannels = zip(channels, peaks).compactMap { channel, peak in
+            peak >= threshold ? channel : nil
+        }
+        if activeChannels.isEmpty,
+           let loudestIndex = peaks.indices.max(by: { peaks[$0] < peaks[$1] }) {
+            activeChannels = [channels[loudestIndex]]
         }
         let source = activeChannels.isEmpty ? [channels[0]] : activeChannels
         let divisor = Float(source.count)

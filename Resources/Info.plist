@@ -24,5 +24,10 @@
     <string>Butea Voice 仅在你触发语音输入时访问麦克风，用于将语音转写为文字。</string>
     <key>NSHighResolutionCapable</key>
     <true/>
+    <key>NSAppTransportSecurity</key>
+    <dict>
+        <key>NSAllowsArbitraryLoads</key>
+        <true/>
+    </dict>
 </dict>
 </plist>

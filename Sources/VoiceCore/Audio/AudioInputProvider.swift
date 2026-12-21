@@ -4,11 +4,13 @@ public struct CapturedAudio: Sendable {
     public let wavData: Data
     public let durationSeconds: Double
     public let peakRMS: Float
+    public let deviceName: String
 
-    public init(wavData: Data, durationSeconds: Double, peakRMS: Float) {
+    public init(wavData: Data, durationSeconds: Double, peakRMS: Float, deviceName: String = "") {
         self.wavData = wavData
         self.durationSeconds = durationSeconds
         self.peakRMS = peakRMS
+        self.deviceName = deviceName
     }
 }
 

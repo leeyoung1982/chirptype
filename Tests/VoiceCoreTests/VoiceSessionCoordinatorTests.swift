@@ -7,6 +7,8 @@ private final class MockAudioProvider: AudioInputProvider, @unchecked Sendable {
     let rmsLevelStream: AsyncStream<Float>
     private let continuation: AsyncStream<Float>.Continuation
     var nextDuration: Double = 1.2
+    var nextPeakRMS: Float = 0.4
+    var nextDeviceName: String = "Test Mic"
     private let lock = OSAllocatedUnfairLock<(startCount: Int, cancelCount: Int)>(
         initialState: (0, 0)
     )
@@ -27,7 +29,12 @@ private final class MockAudioProvider: AudioInputProvider, @unchecked Sendable {
     }
 
     func stopCapture() throws -> CapturedAudio {
-        CapturedAudio(wavData: Data("WAV".utf8), durationSeconds: nextDuration, peakRMS: 0.4)
+        CapturedAudio(
+            wavData: Data("WAV".utf8),
+            durationSeconds: nextDuration,
+            peakRMS: nextPeakRMS,
+            deviceName: nextDeviceName
+        )
     }
 
     func cancelCapture() {
@@ -225,5 +232,22 @@ final class VoiceSessionCoordinatorTests: XCTestCase {
         await coordinator.handle(.end)
         XCTAssertEqual(injector.deliveredTexts.last, "你好世界")
         XCTAssertEqual(coordinator.state, .completed(.copied, preview: "你好世界"))
+    }
+
+    func testSilentCaptureFailsFastWithDeviceNameWithoutCallingASR() async throws {
+        let (coordinator, audio, asr, _, injector, _, dir) = try makeCoordinator()
+        defer {
+            coordinator.shutdown()
+            try? FileManager.default.removeItem(at: dir)
+        }
+
+        audio.nextPeakRMS = 0.0
+        audio.nextDeviceName = "USB Audio Interface"
+        await coordinator.handle(.begin(modeID: nil, kind: .ptt))
+        await coordinator.handle(.end)
+
+        XCTAssertNil(asr.lastRequest)
+        XCTAssertTrue(injector.deliveredTexts.isEmpty)
+        XCTAssertEqual(coordinator.state, .failed(message: "未检测到声音（麦克风：USB Audio Interface）"))
     }
 }

@@ -273,6 +273,12 @@ public final class VoiceSessionCoordinator {
             return
         }
 
+        let deviceLabel = captured.deviceName.isEmpty ? "当前麦克风" : captured.deviceName
+        if captured.peakRMS < 0.015 {
+            presentFailure("未检测到声音（麦克风：\(deviceLabel)）")
+            return
+        }
+
         emitSound(.stop)
         state = .transcribing(modeName: mode.name)
 
@@ -290,7 +296,11 @@ public final class VoiceSessionCoordinator {
             )
             rawTranscript = try await asrEngine.transcribe(request)
         } catch {
-            presentFailure(error.localizedDescription)
+            if let pipelineError = error as? PipelineError, case .emptyOutput = pipelineError {
+                presentFailure("未识别到语音（麦克风：\(deviceLabel)）")
+            } else {
+                presentFailure(error.localizedDescription)
+            }
             return
         }
 

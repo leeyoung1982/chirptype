@@ -32,6 +32,19 @@ final class WAVEncoderTests: XCTestCase {
         }
     }
 
+    func testMixDownIgnoresQuietAnalogNoiseFloorOnUnusedChannels() {
+        let activeMic: [Float] = [0.4, -0.4, 0.2, -0.2]
+        let noiseFloor1: [Float] = [0.0005, -0.0005, 0.0004, -0.0004]
+        let noiseFloor2: [Float] = [-0.0003, 0.0005, -0.0002, 0.0003]
+        let noiseFloor3: [Float] = [0.0004, -0.0002, 0.0005, -0.0003]
+
+        let mixed = WAVEncoder.mixDownToMono(channels: [noiseFloor1, noiseFloor2, activeMic, noiseFloor3])
+        XCTAssertEqual(mixed.count, activeMic.count)
+        for i in 0..<activeMic.count {
+            XCTAssertEqual(mixed[i], activeMic[i], accuracy: 1e-4)
+        }
+    }
+
     func testResample48kTo16kPreservesDuration() {
         let input = (0..<48_000).map { Float(sin(2.0 * .pi * 440.0 * Double($0) / 48_000.0)) * 0.5 }
         let resampled = WAVEncoder.resampleTo16kHz(samples: input, sourceSampleRate: 48_000)
