@@ -47,7 +47,7 @@ cp "${ROOT_DIR}/Resources/Info.plist" "${CONTENTS_DIR}/Info.plist"
 
 SIGN_IDENTITY="${SIGN_IDENTITY:-}"
 if [[ -z "$SIGN_IDENTITY" ]]; then
-    if security find-identity -v -p codesigning 2>/dev/null | grep -q "Butea Voice Local Dev"; then
+    if security find-identity -p codesigning 2>/dev/null | grep -q "Butea Voice Local Dev"; then
         SIGN_IDENTITY="Butea Voice Local Dev"
     fi
 fi
