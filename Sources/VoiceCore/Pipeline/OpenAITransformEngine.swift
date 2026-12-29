@@ -17,47 +17,50 @@ public final class OpenAITransformEngine: TransformEngine {
             mode: request.mode,
             glossaryText: request.glossaryText
         )
-
+        let isTranslationMode = !request.mode.targetLanguage.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+        // Wrap non-translation transcripts to prevent chat models from answering spoken questions.
+        let userContent = isTranslationMode
+            ? request.rawTranscript
+            : "<transcript>\n\(request.rawTranscript)\n</transcript>"
         let model = request.config.model.trimmingCharacters(in: .whitespacesAndNewlines)
-        let payload = ChatCompletionRequest(
+
+        let (data, httpResponse) = try await performChatRequest(
+            endpointURL: endpointURL,
             model: model,
-            temperature: 0.1,
-            messages: [
-                ChatMessage(role: "system", content: systemPrompt),
-                ChatMessage(role: "user", content: request.rawTranscript)
-            ]
+            systemPrompt: systemPrompt,
+            userContent: userContent,
+            config: request.config,
+            apiKey: request.apiKey,
+            disableThinking: request.config.disableThinking
         )
 
-        var urlRequest = URLRequest(url: endpointURL)
-        urlRequest.httpMethod = "POST"
-        urlRequest.timeoutInterval = max(5, request.config.timeoutSeconds)
-        urlRequest.setValue("application/json", forHTTPHeaderField: "Content-Type")
-        let trimmedKey = request.apiKey?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
-        if !trimmedKey.isEmpty {
-            urlRequest.setValue("Bearer \(trimmedKey)", forHTTPHeaderField: "Authorization")
-        }
-        urlRequest.httpBody = try JSONEncoder().encode(payload)
-
-        let data: Data
-        let response: URLResponse
-        do {
-            (data, response) = try await session.data(for: urlRequest)
-        } catch {
-            throw PipelineError.network(error.localizedDescription)
-        }
-
-        guard let httpResponse = response as? HTTPURLResponse else {
-            throw PipelineError.invalidResponse("非 HTTP 响应")
+        let finalData: Data
+        let finalResponse: HTTPURLResponse
+        if request.config.disableThinking,
+           httpResponse.statusCode == 400,
+           Self.shouldRetryWithoutThinkingKwargs(responseData: data) {
+            (finalData, finalResponse) = try await performChatRequest(
+                endpointURL: endpointURL,
+                model: model,
+                systemPrompt: systemPrompt,
+                userContent: userContent,
+                config: request.config,
+                apiKey: request.apiKey,
+                disableThinking: false
+            )
+        } else {
+            finalData = data
+            finalResponse = httpResponse
         }
 
-        guard (200...299).contains(httpResponse.statusCode) else {
-            let text = String(data: data, encoding: .utf8) ?? ""
-            throw PipelineError.httpError(statusCode: httpResponse.statusCode, body: text)
+        guard (200...299).contains(finalResponse.statusCode) else {
+            let text = String(data: finalData, encoding: .utf8) ?? ""
+            throw PipelineError.httpError(statusCode: finalResponse.statusCode, body: text)
         }
 
         let decoded: ChatCompletionResponse
         do {
-            decoded = try JSONDecoder().decode(ChatCompletionResponse.self, from: data)
+            decoded = try JSONDecoder().decode(ChatCompletionResponse.self, from: finalData)
         } catch {
             throw PipelineError.invalidResponse(error.localizedDescription)
         }
@@ -66,7 +69,7 @@ public final class OpenAITransformEngine: TransformEngine {
             throw PipelineError.emptyOutput("LLM")
         }
 
-        let cleaned = Self.stripReasoningBlocks(content)
+        let cleaned = Self.stripTranscriptTags(Self.stripReasoningBlocks(content))
             .trimmingCharacters(in: .whitespacesAndNewlines)
 
         guard !cleaned.isEmpty else {
@@ -114,10 +117,72 @@ public final class OpenAITransformEngine: TransformEngine {
         return result
     }
 
+    public static func stripTranscriptTags(_ text: String) -> String {
+        text
+            .replacingOccurrences(of: "<transcript>", with: "", options: .caseInsensitive)
+            .replacingOccurrences(of: "</transcript>", with: "", options: .caseInsensitive)
+    }
+
+    private func performChatRequest(
+        endpointURL: URL,
+        model: String,
+        systemPrompt: String,
+        userContent: String,
+        config: EndpointConfig,
+        apiKey: String?,
+        disableThinking: Bool
+    ) async throws -> (Data, HTTPURLResponse) {
+        let payload = ChatCompletionRequest(
+            model: model,
+            temperature: 0.1,
+            messages: [
+                ChatMessage(role: "system", content: systemPrompt),
+                ChatMessage(role: "user", content: userContent)
+            ],
+            chat_template_kwargs: disableThinking ? ChatTemplateKwargs(enable_thinking: false) : nil
+        )
+
+        var urlRequest = URLRequest(url: endpointURL)
+        urlRequest.httpMethod = "POST"
+        urlRequest.timeoutInterval = max(5, config.timeoutSeconds)
+        urlRequest.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        let trimmedKey = apiKey?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        if !trimmedKey.isEmpty {
+            urlRequest.setValue("Bearer \(trimmedKey)", forHTTPHeaderField: "Authorization")
+        }
+        urlRequest.httpBody = try JSONEncoder().encode(payload)
+
+        let data: Data
+        let response: URLResponse
+        do {
+            (data, response) = try await session.data(for: urlRequest)
+        } catch {
+            throw PipelineError.network(error.localizedDescription)
+        }
+
+        guard let httpResponse = response as? HTTPURLResponse else {
+            throw PipelineError.invalidResponse("非 HTTP 响应")
+        }
+        return (data, httpResponse)
+    }
+
+    private static func shouldRetryWithoutThinkingKwargs(responseData: Data) -> Bool {
+        let body = (String(data: responseData, encoding: .utf8) ?? "").lowercased()
+        return body.contains("chat_template_kwargs")
+            || body.contains("enable_thinking")
+            || body.contains("unrecognized")
+            || body.contains("additional properties")
+    }
+
+    private struct ChatTemplateKwargs: Encodable {
+        let enable_thinking: Bool
+    }
+
     private struct ChatCompletionRequest: Encodable {
         let model: String
         let temperature: Double
         let messages: [ChatMessage]
+        let chat_template_kwargs: ChatTemplateKwargs?
     }
 
     private struct ChatMessage: Codable {

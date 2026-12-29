@@ -44,6 +44,66 @@ final class ConfigAndHistoryStoreTests: XCTestCase {
         XCTAssertEqual(reimported, reloaded)
     }
 
+    func testConfigStoreUpgradesLegacyV01AgentPromptAndDefaultsDisableThinking() throws {
+        let dir = try makeTempDirectory()
+        defer { try? FileManager.default.removeItem(at: dir) }
+
+        let legacyJSON = """
+        {
+          "schemaVersion": 1,
+          "settings": {
+            "selectedModeID": "\(VoiceMode.agentModeID.uuidString)",
+            "pttKey": "rightOption",
+            "enableDoubleTapToggle": true,
+            "globalOutputMode": "autoPaste",
+            "clipboardRestoreDelayMs": 120,
+            "hudPosition": "topCenter",
+            "soundFeedbackEnabled": true,
+            "maxToggleDurationSeconds": 120,
+            "minRecordingDurationSeconds": 0.35,
+            "asrConfig": {
+              "baseURL": "https://example.invalid/v1",
+              "model": "whisper-1",
+              "keychainAccount": "asr.default"
+            },
+            "defaultLLMConfig": {
+              "baseURL": "https://example.invalid/v1",
+              "model": "qwen-test",
+              "keychainAccount": "llm.default",
+              "timeoutSeconds": 45
+            },
+            "glossaryText": "",
+            "hasCompletedOnboarding": true
+          },
+          "modes": [
+            {
+              "id": "\(VoiceMode.agentModeID.uuidString)",
+              "name": "Agent 指令",
+              "icon": "terminal",
+              "asrLanguage": "auto",
+              "skipTransform": false,
+              "targetLanguage": "",
+              "systemPrompt": "\(VoiceMode.legacyV01AgentSystemPrompt)",
+              "outputPolicy": "followGlobal"
+            }
+          ]
+        }
+        """
+        let store = ConfigStore(directoryURL: dir)
+        try Data(legacyJSON.utf8).write(to: store.fileURL)
+
+        let loaded = store.load()
+        XCTAssertTrue(loaded.settings.asrConfig.disableThinking)
+        XCTAssertTrue(loaded.settings.defaultLLMConfig.disableThinking)
+        XCTAssertEqual(loaded.modes[0].systemPrompt, VoiceMode.defaultAgentSystemPrompt)
+
+        // Custom user prompt must NOT be overwritten.
+        var customConfig = loaded
+        customConfig.modes[0].systemPrompt = "My custom Agent prompt."
+        try store.save(customConfig)
+        XCTAssertEqual(store.load().modes[0].systemPrompt, "My custom Agent prompt.")
+    }
+
     func testHistoryStoreCapsAtTwentyNewestFirst() throws {
         let dir = try makeTempDirectory()
         defer { try? FileManager.default.removeItem(at: dir) }

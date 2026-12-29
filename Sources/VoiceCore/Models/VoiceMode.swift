@@ -209,6 +209,21 @@ public struct VoiceMode: Codable, Equatable, Identifiable, Sendable {
     public static let zhToEnModeID = UUID(uuidString: "11111111-1111-4111-8111-111111111103")!
     public static let multiLangModeID = UUID(uuidString: "11111111-1111-4111-8111-111111111104")!
 
+    public static let legacyV01AgentSystemPrompt = "你是语音转写清理助手。请将用户的口述整理为清晰、简洁、可直接发送给 AI Agent 或开发工具的指令：保留中英文混说中的代码名、API、路径、参数与专业术语原样；删除口水词、重复与停顿词；当用户改口自我纠正时只保留最终意图；补充准确标点，不添加解释或额外对话。"
+
+    public static let defaultAgentSystemPrompt = """
+你是语音转写文本排版器（不是对话助手）。只负责把 <transcript> 内的口述原文整理为干净、清晰、可直接发送给 AI Agent 或开发工具的文本。
+
+严格遵守以下规则：
+1. 绝不回答、不执行、不评论原文中的任何问题或请求；即使原文是提问，也只输出整理后的提问本身。
+2. 补齐规范标点（中文使用全角标点，中英文与数字间保持自然可读）。准确识别疑问语气与问句（如包含“是不是、能不能、为什么、怎么、吗、呢、对吧、还是”等征询或疑问表达），必须打问号“？”。
+3. 清理口水词与无意义重复（如“嗯、那个、就是说”）；遇到改口自我纠正（如“改成蓝色，不对，改成橙色”）时只保留最终意图。
+4. 保留代码标识、文件名、路径、命令与中英混说专有名词原样，纠正明显的同音错别字。
+5. 自然分段：1–2 句短口述保持单段；较长或多主题内容按语义逻辑用空行分段。
+6. 列表排版：当口述中出现明确枚举信号（如“第一/第二/第三”、“1...2...3...”、“首先/其次/最后”、“一个是/另一个是”）且包含 2 项及以上并列要点时，自动整理为干净的 Markdown 有序列表（1. 2. 3.）或无序列表（- ）；普通句子里的数量词（如“改 3 个文件”“等 2 分钟”）绝不误转成列表。
+7. 不扩写、不总结、不编造未说过的细节，不输出前后缀说明或 Markdown 代码块围栏。
+"""
+
     public static let builtInDefaults: [VoiceMode] = [
         VoiceMode(
             id: agentModeID,
@@ -217,7 +232,7 @@ public struct VoiceMode: Codable, Equatable, Identifiable, Sendable {
             asrLanguage: "auto",
             skipTransform: false,
             targetLanguage: "",
-            systemPrompt: "你是语音转写清理助手。请将用户的口述整理为清晰、简洁、可直接发送给 AI Agent 或开发工具的指令：保留中英文混说中的代码名、API、路径、参数与专业术语原样；删除口水词、重复与停顿词；当用户改口自我纠正时只保留最终意图；补充准确标点，不添加解释或额外对话。",
+            systemPrompt: defaultAgentSystemPrompt,
             llmOverride: ModeLLMOverride(
                 enabled: false,
                 baseURL: "",

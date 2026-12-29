@@ -94,6 +94,8 @@ final class OpenAIPipelineTests: XCTestCase {
             XCTAssertTrue(messages[0]["content"]?.contains("ChirpType") == true)
             XCTAssertTrue(messages[0]["content"]?.contains("English") == true)
             XCTAssertEqual(messages[1]["content"], "raw text")
+            let templateKwargs = json?["chat_template_kwargs"] as? [String: Bool]
+            XCTAssertEqual(templateKwargs?["enable_thinking"], false)
 
             let response = HTTPURLResponse(url: request.url!, statusCode: 200, httpVersion: nil, headerFields: nil)!
             let payload = Data(#"{"choices":[{"message":{"role":"assistant","content":"<think>reasoning</think>\nFinal text."}}]}"#.utf8)
@@ -116,6 +118,70 @@ final class OpenAIPipelineTests: XCTestCase {
             )
         )
         XCTAssertEqual(output, "Final text.")
+    }
+
+    func testTransformEngineWrapsNonTranslationTranscriptAndStripsEchoedTags() async throws {
+        MockURLProtocol.setHandler { request in
+            let bodyData = Self.readBody(from: request)
+            let json = try JSONSerialization.jsonObject(with: bodyData) as? [String: Any]
+            let messages = json?["messages"] as? [[String: String]] ?? []
+            XCTAssertEqual(messages[1]["content"], "<transcript>\n是不是要加问号\n</transcript>")
+
+            let response = HTTPURLResponse(url: request.url!, statusCode: 200, httpVersion: nil, headerFields: nil)!
+            let payload = Data(#"{"choices":[{"message":{"role":"assistant","content":"<transcript>是不是要加问号？</transcript>"}}]}"#.utf8)
+            return (response, payload)
+        }
+
+        let mode = VoiceMode(name: "Agent 指令", targetLanguage: "", systemPrompt: "Format.")
+        let engine = OpenAITransformEngine(session: makeSession())
+        let output = try await engine.transform(
+            TransformRequest(
+                rawTranscript: "是不是要加问号",
+                mode: mode,
+                config: EndpointConfig(baseURL: "https://example.invalid/v1", model: "llm-test", keychainAccount: "llm.test")
+            )
+        )
+        XCTAssertEqual(output, "是不是要加问号？")
+    }
+
+    func testTransformEngineRetriesWithoutThinkingKwargsOnStrictGateway400() async throws {
+        let attemptsLock = OSAllocatedUnfairLock<Int>(initialState: 0)
+        MockURLProtocol.setHandler { request in
+            let attempt = attemptsLock.withLock { count -> Int in
+                count += 1
+                return count
+            }
+            let bodyData = Self.readBody(from: request)
+            let json = try JSONSerialization.jsonObject(with: bodyData) as? [String: Any]
+
+            if attempt == 1 {
+                XCTAssertNotNil(json?["chat_template_kwargs"])
+                let response = HTTPURLResponse(url: request.url!, statusCode: 400, httpVersion: nil, headerFields: nil)!
+                let err = Data(#"{"error":{"message":"Unrecognized request argument supplied: chat_template_kwargs"}}"#.utf8)
+                return (response, err)
+            } else {
+                XCTAssertNil(json?["chat_template_kwargs"])
+                let response = HTTPURLResponse(url: request.url!, statusCode: 200, httpVersion: nil, headerFields: nil)!
+                let ok = Data(#"{"choices":[{"message":{"role":"assistant","content":"Clean output."}}]}"#.utf8)
+                return (response, ok)
+            }
+        }
+
+        let engine = OpenAITransformEngine(session: makeSession())
+        let output = try await engine.transform(
+            TransformRequest(
+                rawTranscript: "clean output",
+                mode: VoiceMode(name: "Agent", targetLanguage: "", systemPrompt: "Format."),
+                config: EndpointConfig(
+                    baseURL: "https://example.invalid/v1",
+                    model: "strict-model",
+                    keychainAccount: "llm.test",
+                    disableThinking: true
+                )
+            )
+        )
+        XCTAssertEqual(output, "Clean output.")
+        XCTAssertEqual(attemptsLock.withLock { $0 }, 2)
     }
 
     func testASREngineSurfacesHTTPError() async {

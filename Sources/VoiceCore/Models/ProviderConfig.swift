@@ -5,17 +5,29 @@ public struct EndpointConfig: Codable, Equatable, Sendable {
     public var model: String
     public var keychainAccount: String
     public var timeoutSeconds: Double
+    public var disableThinking: Bool
 
     public init(
         baseURL: String = "",
         model: String = "",
         keychainAccount: String,
-        timeoutSeconds: Double = 30
+        timeoutSeconds: Double = 30,
+        disableThinking: Bool = true
     ) {
         self.baseURL = baseURL
         self.model = model
         self.keychainAccount = keychainAccount
         self.timeoutSeconds = timeoutSeconds
+        self.disableThinking = disableThinking
+    }
+
+    public init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        self.baseURL = try container.decode(String.self, forKey: .baseURL)
+        self.model = try container.decode(String.self, forKey: .model)
+        self.keychainAccount = try container.decode(String.self, forKey: .keychainAccount)
+        self.timeoutSeconds = try container.decodeIfPresent(Double.self, forKey: .timeoutSeconds) ?? 30
+        self.disableThinking = try container.decodeIfPresent(Bool.self, forKey: .disableThinking) ?? true
     }
 
     public var isConfigured: Bool {

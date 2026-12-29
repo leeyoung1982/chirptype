@@ -59,6 +59,11 @@ public final class ConfigStore: Sendable {
         if result.modes.isEmpty {
             result.modes = VoiceMode.builtInDefaults
         }
+        for index in result.modes.indices where result.modes[index].id == VoiceMode.agentModeID {
+            if result.modes[index].systemPrompt == VoiceMode.legacyV01AgentSystemPrompt {
+                result.modes[index].systemPrompt = VoiceMode.defaultAgentSystemPrompt
+            }
+        }
         if !result.modes.contains(where: { $0.id == result.settings.selectedModeID }) {
             result.settings.selectedModeID = result.modes[0].id
         }

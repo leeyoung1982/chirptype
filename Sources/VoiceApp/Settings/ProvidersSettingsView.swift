@@ -39,6 +39,10 @@ struct ProvidersSettingsView: View {
                 TextField("Base URL", text: $coordinator.settings.defaultLLMConfig.baseURL, prompt: Text("https://api.openai.com/v1（留空则直出 ASR 原文）"))
                 TextField("Model", text: $coordinator.settings.defaultLLMConfig.model, prompt: Text("gpt-4o-mini"))
                 SecureField("API Key（存于系统钥匙串，本地无鉴权端点可留空）", text: $llmAPIKey)
+                Toggle("关闭推理思考（低延迟，适用于 Qwen / llama.cpp / vLLM）", isOn: $coordinator.settings.defaultLLMConfig.disableThinking)
+                    .onChange(of: coordinator.settings.defaultLLMConfig.disableThinking) { _, _ in
+                        coordinator.saveConfig()
+                    }
                 HStack {
                     Button(testingLLM ? "测试中..." : "测试 LLM 连接") {
                         Task { await runLLMTest() }
