@@ -148,7 +148,8 @@ final class VoiceSessionCoordinatorTests: XCTestCase {
         XCTAssertEqual(audio.startCount, 1)
 
         await coordinator.handle(.end)
-        XCTAssertEqual(asr.lastRequest?.prompt, "ChirpType")
+        XCTAssertTrue(asr.lastRequest?.prompt?.contains("规范标点") == true)
+        XCTAssertTrue(asr.lastRequest?.prompt?.contains("ChirpType") == true)
         XCTAssertEqual(llm.lastRequest?.config.model, "gpt-test")
         XCTAssertEqual(injector.deliveredTexts, ["Transformed output"])
         XCTAssertEqual(coordinator.history.count, 1)

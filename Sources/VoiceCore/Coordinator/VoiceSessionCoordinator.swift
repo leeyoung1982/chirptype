@@ -285,7 +285,7 @@ public final class VoiceSessionCoordinator {
         let rawTranscript: String
         do {
             let asrKey = secretStore.read(account: settings.asrConfig.keychainAccount)
-            let asrPrompt = normalizedGlossaryPrompt(settings.glossaryText)
+            let asrPrompt = normalizedGlossaryPrompt(settings.glossaryText, language: mode.asrLanguage)
             let language = mode.asrLanguage.trimmingCharacters(in: .whitespacesAndNewlines)
             let request = ASRRequest(
                 audioWAV: captured.wavData,
@@ -368,11 +368,21 @@ public final class VoiceSessionCoordinator {
         }
     }
 
-    private func normalizedGlossaryPrompt(_ glossary: String) -> String? {
+    private func normalizedGlossaryPrompt(_ glossary: String, language: String) -> String? {
         let terms = glossary
             .components(separatedBy: CharacterSet.newlines.union(CharacterSet(charactersIn: ",，;；")))
             .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
             .filter { !$0.isEmpty }
+        let normalizedLanguage = language.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+        let shouldHintChinesePunctuation =
+            normalizedLanguage.isEmpty || normalizedLanguage == "auto" || normalizedLanguage.hasPrefix("zh")
+
+        if shouldHintChinesePunctuation {
+            let baseHint = "以下是中文与英文混说的口语转写，请使用规范标点。"
+            guard !terms.isEmpty else { return baseHint }
+            return "\(baseHint) 常用词表：\(terms.joined(separator: "、"))。"
+        }
+
         guard !terms.isEmpty else { return nil }
         return terms.joined(separator: ", ")
     }
