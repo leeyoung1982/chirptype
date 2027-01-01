@@ -14,7 +14,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/leeyoung1982/chirptype/releases/latest"><img src="https://img.shields.io/badge/release-v0.1.0-FF5A05?style=flat-square" alt="Release v0.1.0" /></a>
+  <a href="https://github.com/leeyoung1982/chirptype/releases/latest"><img src="https://img.shields.io/badge/release-v0.1.1-FF5A05?style=flat-square" alt="Release v0.1.1" /></a>
   <img src="https://img.shields.io/badge/macOS-14.0%2B-202426?style=flat-square" alt="macOS 14+" />
   <img src="https://img.shields.io/badge/Swift-6-202426?style=flat-square" alt="Swift 6" />
   <img src="https://img.shields.io/badge/dependencies-0-5C7544?style=flat-square" alt="Zero Dependencies" />
@@ -59,9 +59,9 @@ Most voice dictation apps lock you into a cloud subscription, bundle heavy Elect
 
 ## Download & Install
 
-1. Download **`ChirpType-v0.1.0-arm64.zip`** from [GitHub Releases](https://github.com/leeyoung1982/chirptype/releases/latest).
+1. Download **`ChirpType-v0.1.1-arm64.zip`** from [GitHub Releases](https://github.com/leeyoung1982/chirptype/releases/latest).
 2. Unzip and drag **`ChirpType.app`** into `/Applications`.
-3. Because this open-source `v0.1.0` build is not yet notarized with an Apple Developer ID, on first launch **Right-click `ChirpType.app` -> Open -> Open**, or clear quarantine in Terminal:
+3. Because this open-source `v0.1.1` build is not yet notarized with an Apple Developer ID, on first launch **Right-click `ChirpType.app` -> Open -> Open**, or clear quarantine in Terminal:
 
 ```bash
 xattr -dr com.apple.quarantine /Applications/ChirpType.app
@@ -148,6 +148,7 @@ Ad-hoc rebuilds change the binary `cdhash`, which causes macOS to invalidate Acc
 ## Roadmap
 
 - [x] **v0.1.0**: Native Swift menu bar app, 3-state icon, non-activating HUD, PTT/Toggle hotkeys, OpenAI-compatible BYOK ASR + LLM, lossless clipboard restore, Secure Input fallback, and `AVCaptureSession` multi-device capture.
+- [x] **v0.1.1**: Structured Agent Mode formatting (punctuation, question-mark detection, semantic paragraphing, Markdown lists), `<transcript>` anti-reply guard, low-latency disable-thinking toggle with strict-gateway fallback, and language-aware ASR punctuation hint.
 - [ ] **v0.2**: Optional on-device offline ASR engines (Apple `SpeechAnalyzer` / MIT `WhisperKit` / Apache 2.0 `FluidAudio`), per-app automatic mode switching, Developer ID notarization, and Sparkle auto-updates.
 - [ ] **v0.3+**: External hardware trigger adapters via `TriggerSource` (e.g., Bluetooth HID rings and USB mic mute-edge triggers).
 

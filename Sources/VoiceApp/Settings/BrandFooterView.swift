@@ -8,7 +8,7 @@ struct BrandFooterView: View {
     private static let repoURL = URL(string: "https://github.com/leeyoung1982/chirptype")!
 
     private var versionString: String {
-        let version = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "0.1.0"
+        let version = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "0.1.1"
         return "v\(version)"
     }
 

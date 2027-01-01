@@ -14,7 +14,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/leeyoung1982/chirptype/releases/latest"><img src="https://img.shields.io/badge/release-v0.1.0-FF5A05?style=flat-square" alt="Release v0.1.0" /></a>
+  <a href="https://github.com/leeyoung1982/chirptype/releases/latest"><img src="https://img.shields.io/badge/release-v0.1.1-FF5A05?style=flat-square" alt="Release v0.1.1" /></a>
   <img src="https://img.shields.io/badge/macOS-14.0%2B-202426?style=flat-square" alt="macOS 14+" />
   <img src="https://img.shields.io/badge/Swift-6-202426?style=flat-square" alt="Swift 6" />
   <img src="https://img.shields.io/badge/依赖数-0-5C7544?style=flat-square" alt="Zero Dependencies" />
@@ -58,9 +58,9 @@
 
 ## 下载与安装
 
-1. 前往 [GitHub Releases](https://github.com/leeyoung1982/chirptype/releases/latest) 下载 **`ChirpType-v0.1.0-arm64.zip`**。
+1. 前往 [GitHub Releases](https://github.com/leeyoung1982/chirptype/releases/latest) 下载 **`ChirpType-v0.1.1-arm64.zip`**。
 2. 解压后将 **`ChirpType.app`** 拖入 `/Applications`（应用程序）目录。
-3. 当前 `v0.1.0` 开源构建尚未接入 Apple Developer ID 公证，首次打开请 **右键 `ChirpType.app` → 打开 → 仍要打开**，或在终端执行：
+3. 当前 `v0.1.1` 开源构建尚未接入 Apple Developer ID 公证，首次打开请 **右键 `ChirpType.app` → 打开 → 仍要打开**，或在终端执行：
 
 ```bash
 xattr -dr com.apple.quarantine /Applications/ChirpType.app
@@ -144,6 +144,7 @@ open "build/ChirpType.app"
 ## 路线图
 
 - [x] **v0.1.0**：纯原生 Swift 菜单栏常驻、定制三态图标、不抢焦点悬浮微胶囊、PTT/Toggle 热键、OpenAI 兼容 BYOK 双段流水线、无损剪贴板还原、安全框降级与 `AVCaptureSession` 多设备采集。
+- [x] **v0.1.1**：升级 Agent 模式结构化排版（全角标点、问句打问号、自然分段、枚举自动转 Markdown 列表）、`<transcript>` 防抢答隔离、低延迟关闭推理思考开关（兼容严格网关 400 自动回退）以及按语种注入 ASR 标点引导词。
 - [ ] **v0.2**：按需接入端侧离线 ASR 引擎（Apple `SpeechAnalyzer` / MIT `WhisperKit` / Apache 2.0 `FluidAudio`）、按前台 App 自动切模式、Developer ID 公证与 Sparkle 自动更新。
 - [ ] **v0.3+**：通过 `TriggerSource` 接口扩展外接硬件触发适配器（如蓝牙 HID 指环与 USB 麦静音电平边沿触发）。
 
